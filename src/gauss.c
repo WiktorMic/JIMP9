@@ -20,7 +20,7 @@ int eliminate(Matrix* mat, Matrix* b) {
 			for (kolumna = krok + 1; kolumna < mat->c; kolumna++) {
 				mat->data[wiersz][kolumna] -= mnoznik * mat->data[krok][kolumna];
 			}
-			for (kolumna = 0; kolumna < b->c; kolumna++) {
+			for (kolumna = 0; kolumna < b->c; kolumna++ ) {
 				b->data[wiersz][kolumna] -= mnoznik * b->data[krok][kolumna];
 			}
 		}
