@@ -1,28 +1,46 @@
 #include "gauss.h"
-
-#include "gauss.h"
+#include <math.h>
 
 /**
  * Zwraca 0 - elimnacja zakonczona sukcesem
  * Zwraca 1 - macierz osobliwa - dzielenie przez 0
  */
+
 int eliminate(Matrix* mat, Matrix* b) {
 	int rozmiar = mat->r;
-
 	int krok, wiersz, kolumna;
 
 	for (krok = 0; krok < rozmiar; krok++) {
-		if (mat->data[krok][krok] == 0.0)
-			return 1;
+		double maks_abs = mat->data[krok][krok];
+		int indeks_wiersza_maks = krok;
 		for (wiersz = krok + 1; wiersz < rozmiar; wiersz++) {
+			if (fabs(maks_abs) < fabs(mat->data[wiersz][krok])){
+					maks_abs = mat->data[wiersz][krok];
+					indeks_wiersza_maks = wiersz;
+			}
+		}
+
+		for (kolumna = krok; kolumna < mat->c; kolumna++) {
+			double pom = mat->data[krok][kolumna];
+			mat->data[krok][kolumna] = mat->data[indeks_wiersza_maks][kolumna];
+			mat->data[indeks_wiersza_maks][kolumna] = pom;     
+                }
+
+		double pom_b = b->data[krok][0];
+		b->data[krok][0] = b->data[indeks_wiersza_maks][0];
+		b->data[indeks_wiersza_maks][0] = pom_b;
+
+		if (mat->data[krok][krok] == 0.0){
+			return 1;
+		}
+		
+		for (wiersz = krok + 1; wiersz < rozmiar; wiersz++){
 			double mnoznik = mat->data[wiersz][krok] / mat->data[krok][krok];
-			mat->data[wiersz][krok] = 0.0;
-			for (kolumna = krok + 1; kolumna < mat->c; kolumna++) {
+			for (kolumna = krok; kolumna < mat->c; kolumna++) {
 				mat->data[wiersz][kolumna] -= mnoznik * mat->data[krok][kolumna];
 			}
-			for (kolumna = 0; kolumna < b->c; kolumna++ ) {
-				b->data[wiersz][kolumna] -= mnoznik * b->data[krok][kolumna];
-			}
+			b->data[wiersz][0] -= mnoznik * b->data[krok][0];
+			
 		}
 
 	}
