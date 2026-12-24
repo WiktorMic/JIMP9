@@ -27,7 +27,8 @@ int eliminate(Matrix *mat, Matrix *b){
 
 	for (int ir=1;ir<mat->r;ir++) {
 		double l = mat->data[ir][0]/mat->data[0][0];
-
+		
+		mat->data[ir][0] = 0.0;
 		for (int ic=0;ic<mat->c;ic++) {
 			mat->data[ir][ic] = mat->data[ir][ic] - (mat->data[0][ic] * l);
 		}
