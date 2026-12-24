@@ -5,44 +5,79 @@
  * Zwraca 0 - elimnacja zakonczona sukcesem
  * Zwraca 1 - macierz osobliwa - dzielenie przez 0
  */
+static void zamiana_wierszy(Matrix *mat, Matrix *b, int zjakiego, int najaki);
 
-int eliminate(Matrix* mat, Matrix* b) {
-	int rozmiar = mat->r;
-	int krok, wiersz, kolumna;
+static void zmniejszenie_macierzy(Matrix *mat, Matrix *b, Matrix **tablica_A_b);
 
-	for (krok = 0; krok < rozmiar; krok++) {
-		double maks_abs = mat->data[krok][krok];
-		int indeks_wiersza_maks = krok;
-		for (wiersz = krok + 1; wiersz < rozmiar; wiersz++) {
-			if (fabs(maks_abs) < fabs(mat->data[wiersz][krok])){
-					maks_abs = mat->data[wiersz][krok];
-					indeks_wiersza_maks = wiersz;
-			}
-		}
+int eliminate(Matrix *mat, Matrix *b){
+	
+	double maksymalna_wartosc = fabs(mat->data[0][0]);
+	int indeks = 0;
 
-		for (kolumna = krok; kolumna < mat->c; kolumna++) {
-			double pom = mat->data[krok][kolumna];
-			mat->data[krok][kolumna] = mat->data[indeks_wiersza_maks][kolumna];
-			mat->data[indeks_wiersza_maks][kolumna] = pom;     
-                }
-
-		double pom_b = b->data[krok][0];
-		b->data[krok][0] = b->data[indeks_wiersza_maks][0];
-		b->data[indeks_wiersza_maks][0] = pom_b;
-
-		if (mat->data[krok][krok] == 0.0){
-			return 1;
-		}
-		
-		for (wiersz = krok + 1; wiersz < rozmiar; wiersz++){
-			double mnoznik = mat->data[wiersz][krok] / mat->data[krok][krok];
-			for (kolumna = krok; kolumna < mat->c; kolumna++) {
-				mat->data[wiersz][kolumna] -= mnoznik * mat->data[krok][kolumna];
-			}
-			b->data[wiersz][0] -= mnoznik * b->data[krok][0];
-			
-		}
-
+	for (int i = 1; i < mat->r; i++) {
+        	if (fabs(mat->data[i][0]) > maksymalna_wartosc) {
+            		maksymalna_wartosc = fabs(mat->data[i][0]);
+			indeks = i;
+        	}
 	}
-	return 0;
+
+	if ( maksymalna_wartosc < 1e-12 ) return 1;
+	if ( mat->r < 2 ) return 0;	
+	if ( indeks != 0 )  zamiana_wierszy(mat, b, indeks, 0);
+
+	for (int ir=1;ir<mat->r;ir++) {
+		double l = mat->data[ir][0]/mat->data[0][0];
+
+		for (int ic=0;ic<mat->c;ic++) {
+			mat->data[ir][ic] = mat->data[ir][ic] - (mat->data[0][ic] * l);
+		}
+		b->data[ir][0] = b->data[ir][0]  - (b->data[0][0] * l);
+	}
+		
+
+	Matrix pomniejszona_macierzA;
+	Matrix pomniejszona_macierzb;
+
+	double* wierszeA[mat->r - 1];
+	double* wierszeb[b->r - 1];
+
+	pomniejszona_macierzA.data = wierszeA;
+	pomniejszona_macierzb.data = wierszeb;
+
+	Matrix* tablica_A_b[] = {&pomniejszona_macierzA, &pomniejszona_macierzb};
+	zmniejszenie_macierzy(mat, b, tablica_A_b);
+	
+	return eliminate(&pomniejszona_macierzA, &pomniejszona_macierzb);
+}
+
+
+static void zamiana_wierszy(Matrix *mat, Matrix *b, int zjakiego, int najaki) {
+
+    for (int i = 0; i < mat->c; i++) {
+        double tmp = mat->data[zjakiego][i];
+
+        mat->data[zjakiego][i] = mat->data[najaki][i];
+        mat->data[najaki][i] = tmp;
+    }
+
+    for (int i = 0; i < b->c; i++) {
+        double tmp = b->data[zjakiego][i];
+
+        b->data[zjakiego][i] = b->data[najaki][i];
+        b->data[najaki][i] = tmp;
+    }
+}
+
+static void zmniejszenie_macierzy(Matrix *mat, Matrix *b, Matrix **tablica_A_b) {
+	
+	tablica_A_b[0]->r = mat->r - 1;
+	tablica_A_b[1]->r = b->r - 1;
+
+	tablica_A_b[0]->c = mat->c - 1;
+	tablica_A_b[1]->c = b->c;
+
+	for (int ir = 1; ir < mat->r; ir++) {
+        	tablica_A_b[0]->data[ir - 1] = mat->data[ir] + 1;
+        	tablica_A_b[1]->data[ir - 1] = b->data[ir];
+    	}	
 }
