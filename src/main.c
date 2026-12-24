@@ -17,6 +17,10 @@ int main(int argc, char ** argv) {
 	printToScreen(b);
 
 	res = eliminate(A,b);
+	if ( res == 1) {
+		fprintf(stderr, "%s: Macierz osobliwa.", argv[0]);	
+		return -3;
+	}
 	x = createMatrix(b->r, 1);
 	if (x != NULL) {
 		res = backsubst(x,A,b);
