@@ -40,7 +40,6 @@ int eliminate(Matrix* mat, Matrix* b) {
 				mat->data[wiersz][kolumna] -= mnoznik * mat->data[krok][kolumna];
 			}
 			b->data[wiersz][0] -= mnoznik * b->data[krok][0];
-			
 		}
 
 	}
