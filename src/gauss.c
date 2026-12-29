@@ -30,7 +30,7 @@ int eliminate(Matrix* mat, Matrix* b) {
 		b->data[krok][0] = b->data[indeks_wiersza_maks][0];
 		b->data[indeks_wiersza_maks][0] = pom_b;
 
-		if (mat->data[krok][krok] == 0.0){
+		if (fabs(mat->data[krok][krok]) < 1e-12){
 			return 1;
 		}
 		

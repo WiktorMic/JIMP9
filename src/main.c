@@ -18,7 +18,7 @@ int main(int argc, char ** argv) {
 
 	res = eliminate(A,b);
 	if ( res == 1) {
-		fprintf(stderr, "%s: Macierz osobliwa.", argv[0]);
+		fprintf(stderr, "%s: Macierz osobliwa.\n", argv[0]);
 		freeMatrix(A);
 		freeMatrix(b);	
 		return -3;
