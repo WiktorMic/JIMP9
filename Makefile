@@ -1,5 +1,8 @@
-all:
+all: bin
 	gcc -Wall -lm --pedantic src/*.c -o bin/gauss
+
+bin:
+	mkdir bin
 
 test: all
 	bin/gauss dane/A dane/b
